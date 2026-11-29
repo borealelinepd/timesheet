@@ -64,6 +64,15 @@ button.b:disabled{opacity:.6;cursor:default}
 .sw.blue{background:var(--blue-soft)}
 .sw.yellow{background:var(--yellow-soft)}
 .sw.green{background:var(--green-soft)}
+/* Colour cues for Shop / On call / day-off types (separate from the crew-schedule row shading) */
+.k-shop{background:#ffd9b3!important;border-color:#e8a45f!important}
+.k-oncall{background:#e3d3f8!important;border-color:#b794e6!important}
+.k-dayoff{background:#d5dae2!important;border-color:#9aa4b5!important}
+.k-worked{background:#ffcfcf!important;border-color:#e88a8a!important}
+.k-vac{background:#c4efec!important;border-color:#6cc7c1!important}
+.k-unpaid{background:#f8cde4!important;border-color:#e68fc0!important}
+.chip.on[data-chip="Shop"]{background:#ffb066;border-color:#e8873a}
+.chip.on[data-chip="On call"]{background:#c6a6f0;border-color:#9d72dc}
 .hint a{color:var(--navy);font-weight:600}
 .install{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px}
 .install .steps{margin-top:8px}
@@ -202,6 +211,7 @@ html{-webkit-text-size-adjust:100%}
     <p>New to this? <a href="help.html" style="color:var(--navy);font-weight:600">Read the how-to guide</a>.</p>
     <p><b>Client:</b> type the client name. If you were in the shop, tap <b>Shop</b>. If you were on shift on a weekend but weren't called out, tap <b>On call</b>.</p>
     <p class="legend"><b>Scheduled days off:</b> shaded rows are each crew's scheduled days off. <span class="sw blue"></span>Blue <span class="sw yellow"></span>Yellow <span class="sw green"></span>Green</p>
+    <p class="legend"><b>Colours:</b> <span class="sw" style="background:#ffd9b3"></span>Shop <span class="sw" style="background:#e3d3f8"></span>On call <span class="sw" style="background:#d5dae2"></span>Day off <span class="sw" style="background:#ffcfcf"></span>Day off worked <span class="sw" style="background:#c4efec"></span>Vacation/time off <span class="sw" style="background:#f8cde4"></span>Unpaid day</p>
     <p><b>Day off type:</b> only fill this in on days you take off. If you work on one of your scheduled days off, choose <b>Day off worked</b>. Leave it blank on your regular workdays.</p>
   </div>
 
@@ -394,7 +404,15 @@ html{-webkit-text-size-adjust:100%}
     var t=ev.target,k=t.getAttribute("data-k");if(!k)return;
     var date=t.closest("tr").getAttribute("data-date");
     (state.entries[date]=state.entries[date]||{})[k]=(t.type==="checkbox"?(t.checked?"1":""):t.value);
-    if(k==="client")syncChips(t.closest("tr"));
+    if(k==="client"){
+      var tr=t.closest("tr"),sel=tr.querySelector('[data-k="type"]'),cv=t.value.trim();
+      // Typing your own client means you worked, so it clears a day-off type (but "Day off worked" fits with a client).
+      if(sel&&sel.value&&sel.value!=="Day off worked"&&cv&&!isOffLabel(cv)&&!isChipLabel(cv)){
+        sel.value="";state.entries[date].type="";
+        say("Day off type removed: you entered a client.");
+      }
+      syncChips(tr);
+    }
     totals();save();
   });
   $("rows").addEventListener("change",function(ev){
@@ -422,6 +440,11 @@ html{-webkit-text-size-adjust:100%}
     var inp=tr.querySelector('[data-k="client"]');if(!inp)return;
     var v=inp.value.trim().toLowerCase();
     tr.querySelectorAll("[data-chip]").forEach(function(b){b.classList.toggle("on",v===b.getAttribute("data-chip").toLowerCase())});
+    var KC={"shop":"k-shop","on call":"k-oncall","day off":"k-dayoff","day off worked":"k-worked","vacation/time off":"k-vac","unpaid day taken":"k-unpaid"},ALL=Object.keys(KC).map(function(x){return KC[x]});
+    var sel=tr.querySelector('[data-k="type"]');
+    ALL.forEach(function(c){inp.classList.remove(c);if(sel)sel.classList.remove(c)});
+    if(KC[v])inp.classList.add(KC[v]);
+    if(sel&&sel.value&&KC[sel.value.toLowerCase()])sel.classList.add(KC[sel.value.toLowerCase()]);
   }
   $("rows").addEventListener("click",function(ev){
     var b=ev.target.closest("[data-chip]");if(!b)return;
