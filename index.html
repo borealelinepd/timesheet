@@ -573,7 +573,7 @@ html{-webkit-text-size-adjust:100%}
     return "Timesheet_"+who+"_"+o.y+"-"+pad(o.m+1)+"-"+pad(o.start)+"_to_"+pad(o.end)+".csv";
   }
   function download(csv){
-    var blob=new Blob([csv],{type:"text/csv"});
+    var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}); // BOM so Excel reads the dash correctly
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
     a.download=csvName();
@@ -604,7 +604,7 @@ html{-webkit-text-size-adjust:100%}
     var name=csvName();
     var title=name.replace(/\.csv$/i,""); // the email subject is the file name, e.g. Timesheet_John-Doe_2026-11-16_to_30
     var file=null;
-    try{file=new File([csv],name,{type:"text/csv"})}catch(e){}
+    try{file=new File(["\ufeff"+csv],name,{type:"text/csv;charset=utf-8"})}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
       navigator.share({files:[file],title:title,text:title}).catch(function(err){
         if(err&&err.name==="AbortError")return; // person closed the share sheet
@@ -793,7 +793,7 @@ html{-webkit-text-size-adjust:100%}
     fd.append("from_name",p.from_name);
     fd.append("message",p.message);
     if(ATTACH_CSV){
-      try{fd.append("attachment",new File([p.csv],p.filename||"timesheet.csv",{type:"text/csv"}))}catch(e){}
+      try{fd.append("attachment",new File(["\ufeff"+p.csv],p.filename||"timesheet.csv",{type:"text/csv;charset=utf-8"}))}catch(e){}
     }
     return fetchJson("https://api.web3forms.com/submit",{method:"POST",headers:{Accept:"application/json"},body:fd}).then(function(j){
       return j&&j.success?{ok:true}:{ok:false,retry:true,retryAfter:0,error:""};
