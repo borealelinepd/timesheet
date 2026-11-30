@@ -551,6 +551,12 @@ html{-webkit-text-size-adjust:100%}
 
   function q(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
   function typesList(c){return DAY_TYPES.filter(function(d){return c[d]>0}).map(function(d){return d+": "+c[d]})}
+  // Excel turns things like "11-5", "3/4" or "Nov 5" into dates. Wrap those as ="text" so they stay as typed.
+  function xt(v){
+    v=v==null?"":String(v);
+    if(/^\s*[\d\/\-\.:,\s]*\d[\d\/\-\.:,\s]*$/.test(v)||/^\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\.]*\d/i.test(v)||/^\s*\d+[\s\-\.]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(v)){var f='="'+v.replace(/"/g,'""')+'"';return '"'+f.replace(/"/g,'""')+'"'}
+    return q(v);
+  }
   function buildCsv(){
     var t=totals(),out=[];
     out.push(["Employee name",state.hdr.emp].map(q).join(","));
@@ -562,7 +568,7 @@ html{-webkit-text-size-adjust:100%}
     out.push(["Date","Client","Notes/LSD","Unit","LOA","Meal hours","Personal km","Day off type"].map(q).join(","));
     periodDates().forEach(function(k){
       var e=state.entries[k]||{};
-      out.push([k,e.client,e.notes,e.unit,(e.loa?"1":""),e.meal,e.km,e.type].map(q).join(","));
+      out.push([q(k),q(e.client),xt(e.notes),xt(e.unit),q(e.loa?"1":""),q(e.meal),q(e.km),q(e.type)].join(","));
     });
     out.push(["Totals","","","",t.loa,t.meal.toFixed(2),t.km,typesList(t.counts).join("; ")].map(q).join(","));
     return out.join("\n");
