@@ -92,7 +92,8 @@ button.b:disabled{opacity:.6;cursor:default}
 .hint p{margin:0 0 4px}
 td.ck{text-align:center}
 td.ck input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--navy);cursor:pointer}
-.chips{display:flex;gap:6px;margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.chips .typesel{flex:1 1 130px;min-width:0;width:auto;font-size:13px;font-weight:600;padding:3px 8px;border-radius:999px;min-height:30px;color:var(--navy)}
 .chip{font:inherit;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;border:1px solid #cdd3dd;background:var(--surface);color:var(--navy);cursor:pointer}
 .chip:hover{border-color:var(--gold)}
 .chip.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
@@ -132,6 +133,7 @@ html{-webkit-text-size-adjust:100%}
   td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
   td[data-label="Client"],td[data-label="Notes/LSD"],td[data-label="Day off type (if any)"]{grid-column:1/-1}
   input,select{font-size:16px;min-height:44px;width:100%!important;min-width:0!important}
+  .chips .typesel{width:auto!important;flex:1 1 130px;font-size:14px;min-height:34px}
   .fd{min-height:40px;font-size:14px;padding:6px 12px}
   tfoot,tfoot tr{display:flex}
   tfoot tr{flex-wrap:wrap;gap:8px 24px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
@@ -152,7 +154,7 @@ html{-webkit-text-size-adjust:100%}
 @media print{
   .ptxt{display:block;white-space:pre-wrap;word-break:break-word;font-size:10.5px;line-height:1.25}
   body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #totop,.bar,.fd,.csvbox,.chips,.install,.noprint,.hint,.status,.help,.cur,#toast,.step .b{display:none!important}
+  #totop,.bar,.fd,.csvbox,.chip,.install,.noprint,.hint,.status,.help,.cur,#toast,.step .b{display:none!important}
   .wrap{max-width:none;padding:0}
   .brand{gap:12px;margin:0 0 6px;padding:4px 10px;border-radius:0;box-shadow:none;border-top-width:3px}
   .brand img{width:46px;height:auto}
@@ -169,6 +171,8 @@ html{-webkit-text-size-adjust:100%}
   td.d{min-width:0;font-size:10.5px}
   tr{break-inside:avoid}
   tr.off-blue td,tr.off-yellow td,tr.off-green td{background:#fff}
+  select.noval{visibility:hidden}
+  .chips{margin-top:2px}
   input,select{border:0;padding:1px 2px;font-size:10.5px;appearance:none;background:transparent;width:100%!important}
   tfoot td{padding:3px 5px;font-weight:600}
 }
@@ -219,7 +223,7 @@ html{-webkit-text-size-adjust:100%}
     <table>
       <thead><tr>
         <th>Date</th><th>Client</th><th>Notes/LSD</th><th>Unit</th><th>LOA</th>
-        <th>Meal hours</th><th>Personal km</th><th>Day off type (if any)</th><th></th>
+        <th>Meal hours</th><th>Personal km</th><th></th>
       </tr></thead>
       <tbody id="rows"></tbody>
       <tfoot><tr><td colspan="4">Totals</td><td id="tLoa" class="n" data-label="LOA">0</td><td id="tMeal" class="n" data-label="Meal hours">0.00</td><td id="tKm" class="n" data-label="Personal km">0</td><td id="tTypes" colspan="2" data-label="Days off"></td></tr></tfoot>
@@ -320,6 +324,7 @@ html{-webkit-text-size-adjust:100%}
     var last=new Date(y,m+1,0).getDate();
     return {y:y,m:m,start:half===1?1:16,end:half===1?15:last};
   }
+  function typeOpts(cur){var h='<option value="">Day off type…</option>';DAY_TYPES.forEach(function(o){h+='<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>'});return h}
   function periodLabel(p){var o=parsePeriod(p);return MON[o.m]+" "+o.start+"\u2013"+o.end+", "+o.y}
   function periodForDate(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+(d.getDate()<=15?1:2)}
 
@@ -338,13 +343,12 @@ html{-webkit-text-size-adjust:100%}
       var oc=offCrew(key);
       html+='<tr class="'+(oc?'off-'+oc.c:'')+'" data-date="'+key+'">'+
         '<td class="d">'+WD[dt.getDay()]+' '+MON[p.m]+' '+day+(oc?'<span class="offtag">'+oc.n+' off</span>':'')+'</td>'+
-        '<td data-label="Client"><input type="text" data-k="client" aria-label="Client" value="'+esc(e.client)+'"><div class="chips"><button type="button" class="chip" data-chip="Shop">Shop</button><button type="button" class="chip" data-chip="On call">On call</button></div></td>'+
+        '<td data-label="Client"><input type="text" data-k="client" aria-label="Client" value="'+esc(e.client)+'"><div class="chips"><button type="button" class="chip" data-chip="Shop">Shop</button><button type="button" class="chip" data-chip="On call">On call</button><select data-k="type" class="typesel" aria-label="Day off type. Only for days off, or a scheduled day off you worked. Leave blank on regular workdays">'+typeOpts(e.type)+'</select></div></td>'+
         '<td data-label="Notes/LSD"><input type="text" data-k="notes" aria-label="Notes or LSD" value="'+esc(e.notes)+'"></td>'+
         '<td data-label="Unit"><input type="text" data-k="unit" aria-label="Unit" value="'+esc(e.unit)+'" style="width:90px"></td>'+
         '<td data-label="LOA" class="ck"><input type="checkbox" data-k="loa" aria-label="LOA"'+(e.loa?' checked':'')+'></td>'+
         '<td class="n" data-label="Meal hours"><input type="number" min="0" step="0.25" inputmode="decimal" max="24" data-k="meal" aria-label="Meal hours" value="'+esc(e.meal)+'" style="width:84px"></td>'+
         '<td class="n" data-label="Personal km"><input type="number" min="0" step="1" inputmode="decimal" max="10000" data-k="km" aria-label="Personal km" value="'+esc(e.km)+'" style="width:90px"></td>'+
-        '<td data-label="Day off type (if any)"><select data-k="type" aria-label="Day off type. Only for days off, or a scheduled day off you worked. Leave blank on regular workdays" style="min-width:150px">'+opts(DAY_TYPES,e.type)+'</select></td>'+
         '<td class="fdc"><button type="button" class="fd" data-fill="1" title="Copy everything from the row above"'+(day===p.start?' disabled':'')+'>Fill from above</button><button type="button" class="fd" data-clear="1" title="Empty this day">Clear day</button></td>'+
       '</tr>';
     }
@@ -442,6 +446,7 @@ html{-webkit-text-size-adjust:100%}
     tr.querySelectorAll("[data-chip]").forEach(function(b){b.classList.toggle("on",v===b.getAttribute("data-chip").toLowerCase())});
     var KC={"shop":"k-shop","on call":"k-oncall","day off":"k-dayoff","day off worked":"k-worked","vacation/time off":"k-vac","unpaid day taken":"k-unpaid"},ALL=Object.keys(KC).map(function(x){return KC[x]});
     var sel=tr.querySelector('[data-k="type"]');
+    if(sel)sel.classList.toggle("noval",!sel.value);
     ALL.forEach(function(c){inp.classList.remove(c);if(sel)sel.classList.remove(c)});
     if(KC[v])inp.classList.add(KC[v]);
     if(sel&&sel.value&&KC[sel.value.toLowerCase()])sel.classList.add(KC[sel.value.toLowerCase()]);
