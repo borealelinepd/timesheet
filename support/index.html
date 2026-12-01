@@ -182,7 +182,7 @@ html{-webkit-text-size-adjust:100%}
 tr.wknd td{background:#dfe3e9}
 tr.wknd td.d{color:#3a4458}
 td[data-label="Daily description"]{min-width:220px}
-td[data-label="Shop hours"],td[data-label="OT hours"]{min-width:96px}
+td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--gold);color:var(--navy);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:3px}
 .other{margin:10px 0 0;font-size:13px}
 .other a{color:var(--navy);font-weight:600}
@@ -230,17 +230,17 @@ td[data-label="Shop hours"],td[data-label="OT hours"]{min-width:96px}
   <div class="hint">
     <p>New to this? <a href="help.html" style="color:var(--navy);font-weight:600">Read the how-to guide</a>.</p>
     <p><b>Please enter hours only, not dollar amounts.</b></p>
-    <p><b>Daily description:</b> what you did that day. <b>Shop hours</b> are your regular hours, <b>OT hours</b> are overtime on top of that.</p>
+    <p><b>Daily description:</b> what you did that day. <b>Regular hours</b> are your normal hours, <b>OT hours</b> are overtime on top of that.</p>
     <p><b>Day off type:</b> only on days you take off, or <b>Day off worked</b> if you worked a day you were scheduled off.</p>
   </div>
 
   <div class="grid">
     <table>
       <thead><tr>
-        <th>Date</th><th>Daily description</th><th>Notes</th><th>Shop hours</th><th>OT hours</th><th></th>
+        <th>Date</th><th>Daily description</th><th>Notes</th><th>Regular hours</th><th>OT hours</th><th></th>
       </tr></thead>
       <tbody id="rows"></tbody>
-      <tfoot><tr><td colspan="3">Totals</td><td id="tShop" class="n" data-label="Shop hours">0.00</td><td id="tOt" class="n" data-label="OT hours">0.00</td><td id="tTypes" data-label="Days off"></td></tr></tfoot>
+      <tfoot><tr><td colspan="3">Totals</td><td id="tShop" class="n" data-label="Regular hours">0.00</td><td id="tOt" class="n" data-label="OT hours">0.00</td><td id="tTypes" data-label="Days off"></td></tr></tfoot>
     </table>
   </div>
 
@@ -329,7 +329,7 @@ td[data-label="Shop hours"],td[data-label="OT hours"]{min-width:96px}
         '<td class="d">'+WD[dt.getDay()]+' '+MON[p.m]+' '+day+'</td>'+
         '<td data-label="Daily description"><input type="text" data-k="desc" aria-label="Daily description" value="'+esc(e.desc)+'"><div class="chips"><select data-k="type" class="typesel" aria-label="Day off type. Only for days off, or a scheduled day off you worked">'+typeOpts(e.type)+'</select></div></td>'+
         '<td data-label="Notes"><input type="text" data-k="notes" aria-label="Notes" value="'+esc(e.notes)+'"></td>'+
-        '<td class="n" data-label="Shop hours"><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-k="shop" aria-label="Shop hours" value="'+esc(e.shop)+'" style="width:84px"></td>'+
+        '<td class="n" data-label="Regular hours"><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-k="shop" aria-label="Regular hours" value="'+esc(e.shop)+'" style="width:84px"></td>'+
         '<td class="n" data-label="OT hours"><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-k="ot" aria-label="Overtime hours" value="'+esc(e.ot)+'" style="width:84px"></td>'+
         '<td class="fdc"><button type="button" class="fd" data-fill="1" title="Copy everything from the row above"'+(day===p.start?' disabled':'')+'>Fill from above</button><button type="button" class="fd" data-clear="1" title="Empty this day">Clear day</button></td>'+
       '</tr>';
@@ -481,7 +481,7 @@ td[data-label="Shop hours"],td[data-label="OT hours"]{min-width:96px}
     out.push(["Base",state.hdr.loc].map(q).join(","));
     out.push(["Pay period",periodLabel(state.period)].map(q).join(","));
     out.push("");
-    out.push(["Date","Daily description","Notes","Shop hours","OT hours","Day off","Day off worked","Vacation/time off","Unpaid day taken"].map(q).join(","));
+    out.push(["Date","Daily description","Notes","Regular hours","OT hours","Day off","Day off worked","Vacation/time off","Unpaid day taken"].map(q).join(","));
     periodDates().forEach(function(k){
       var e=state.entries[k]||{};
       out.push([q(k),xt(e.desc),xt(e.notes),q(e.shop),q(e.ot)].concat(DAY_TYPES.map(function(d){return e.type===d?"1":""})).join(","));
@@ -647,9 +647,9 @@ td[data-label="Shop hours"],td[data-label="OT hours"]{min-width:96px}
     var dates=periodDates();
     for(var i=0;i<dates.length;i++){
       var k=dates[i],e=state.entries[k]||{},s=e.shop===""||e.shop==null?0:Number(e.shop),o=e.ot===""||e.ot==null?0:Number(e.ot);
-      if(!isFinite(s)||s<0||s>MAX_HOURS){flag(k,"shop");return "Shop hours must be between 0 and "+MAX_HOURS+" (check "+k+")."}
+      if(!isFinite(s)||s<0||s>MAX_HOURS){flag(k,"shop");return "Regular hours must be between 0 and "+MAX_HOURS+" (check "+k+")."}
       if(!isFinite(o)||o<0||o>MAX_HOURS){flag(k,"ot");return "OT hours must be between 0 and "+MAX_HOURS+" (check "+k+")."}
-      if(s+o>MAX_HOURS){flag(k,"ot");return "Shop + OT hours can't be more than "+MAX_HOURS+" in one day (check "+k+")."}
+      if(s+o>MAX_HOURS){flag(k,"ot");return "Regular + OT hours can't be more than "+MAX_HOURS+" in one day (check "+k+")."}
     }
     return "";
   }
