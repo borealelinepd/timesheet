@@ -892,12 +892,24 @@ html{-webkit-text-size-adjust:100%}
     }
     return why;
   }
+  // Every day in the pay period needs a Client (days off fill it in by themselves). Returns "" when complete.
+  function missingDays(){
+    var miss=[];
+    periodDates().forEach(function(k){var e=state.entries[k]||{};if(!String(e.client||"").trim())miss.push(k)});
+    if(!miss.length)return "";
+    var names=miss.slice(0,4).map(function(k){var d=new Date(k+"T12:00:00");return MON[d.getMonth()]+" "+d.getDate()});
+    var rows=document.querySelectorAll("#rows tr");
+    for(var i=0;i<rows.length;i++){
+      if(rows[i].getAttribute("data-date")===miss[0]){var c=rows[i].querySelector('[data-k="client"]');c.classList.add("invalid");c.scrollIntoView({block:"center"});c.focus();break}
+    }
+    return "Fill in every day before submitting. Missing: "+names.join(", ")+(miss.length>4?" and "+(miss.length-4)+" more":"")+". Use a Client, Shop, On call or a Day off type.";
+  }
   function resetSend(){sending=false;var b=$("email");b.disabled=false;b.textContent="Submit timesheet"}
   function sendDirect(){
     if(sending)return; // ignore a second tap while one is in progress
     if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
     if(!filledDays()){notify("Nothing to submit yet. Fill in at least one day.","bad");return}
-    var why=badValue();
+    var why=badValue()||missingDays();
     if(why){notify(why,"bad");return}
     var btn=$("email");
     sending=true;btn.disabled=true;
