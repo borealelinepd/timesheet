@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boreal Support Staff Timesheet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#001036">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Support Staff TS">
+<style>
+:root{--navy:#001036;--gold:#e19a11;--gold-soft:#fdf3dc;--bg:#eef0f3;--surface:#fff;--ink:#0a1633;--muted:#5b6678;--line:#dde1e8;--accent:#001036;--accent-ink:#fff;--wknd:#f6f7f9;--blue-soft:#dbe8fb;--yellow-soft:#fff1b8;--green-soft:#d7f0dd;--shadow:0 1px 2px rgba(0,16,54,.06),0 6px 18px rgba(0,16,54,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:23px;margin:0 0 14px;font-weight:700;letter-spacing:-.01em;color:var(--navy)}
+.hdr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(250px,1.3fr);gap:12px;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+input,select{font:inherit;color:inherit;background:var(--surface);border:1px solid #cdd3dd;border-radius:8px;padding:8px 10px;width:100%}
+input:focus,select:focus{border-color:var(--navy)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.grid{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:1180px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:var(--navy);border-bottom:0;white-space:nowrap;padding:10px 7px}
+td.d{white-space:nowrap;font-weight:600;min-width:92px}
+td[data-label="Client"]{min-width:180px}
+td[data-label="Notes/LSD"]{min-width:180px}
+td[data-label="Unit"]{min-width:80px}
+td[data-label="LOA"]{min-width:86px}
+td[data-label="Meal hours"],td[data-label="Personal km"]{min-width:96px}
+td[data-label="Day off type (if any)"]{min-width:190px}
+td.fdc{white-space:nowrap;display:flex;gap:6px;align-items:center}
+.fd[data-clear]{color:#8a1c2b}
+@media (min-width:721px){td.fdc{display:table-cell}td.fdc .fd{display:block;width:100%;padding:4px 8px}td.fdc .fd+.fd{margin-top:4px}}
+tr.off-blue td{background:var(--blue-soft)}
+tr.off-yellow td{background:var(--yellow-soft)}
+tr.off-green td{background:var(--green-soft)}
+td.n input{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{border-bottom:0;border-top:2px solid var(--navy);background:#f1f3f7;font-weight:700;font-variant-numeric:tabular-nums}
+.sum{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;font-size:14px;color:var(--muted)}
+.sum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+button.b{font:inherit;font-weight:600;padding:9px 16px;border-radius:10px;border:1px solid #cdd3dd;background:var(--surface);color:var(--navy);cursor:pointer}
+button.b:hover:not(:disabled){background:#f1f3f7}
+button.b.p{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+button.b.p:hover:not(:disabled){background:#0b2250}
+button.b:disabled{opacity:.6;cursor:default}
+@media (max-width:1000px){.hdr{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.hdr>div:last-child{grid-column:1/-1}}
+.step{display:flex;gap:6px;align-items:stretch}
+.step .b{min-width:44px;min-height:40px;font-size:20px;line-height:1;padding:0 10px}
+#pcur{flex:1;display:flex;align-items:center;justify-content:center;font-weight:600;border:1px solid #cdd3dd;border-radius:10px;background:var(--surface);padding:0 8px;white-space:nowrap;color:var(--navy)}
+.cur{font:inherit;font-size:13px;background:none;border:0;color:var(--navy);padding:6px 0 0;cursor:pointer;text-decoration:underline}
+.fd{font:inherit;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid #cdd3dd;background:var(--surface);color:var(--navy);cursor:pointer;white-space:nowrap}
+.fd:hover:not(:disabled){background:var(--gold-soft);border-color:var(--gold)}
+.fd:disabled{color:#b6bdc9;cursor:default}
+.csvbox{margin-top:16px}
+.csvbox textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid #cdd3dd;border-radius:8px;padding:8px;background:var(--surface);color:var(--ink)}
+.status{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.offtag{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.sw{display:inline-block;width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,16,54,.25);vertical-align:-2px;margin:0 4px 0 8px}
+.sw.blue{background:var(--blue-soft)}
+.sw.yellow{background:var(--yellow-soft)}
+.sw.green{background:var(--green-soft)}
+/* Colour cues for Shop / On call / day-off types (separate from the crew-schedule row shading) */
+.k-shop{background:#d9a766!important;border-color:#b9803a!important}
+.k-oncall{background:#a594ba!important;border-color:#7c6a96!important}
+.k-dayoff{background:#b8bec8!important;border-color:#7d8797!important}
+.k-worked{background:#cf9188!important;border-color:#a9625a!important}
+.k-vac{background:#93b8a6!important;border-color:#5f8f7a!important}
+.k-unpaid{background:#b5a595!important;border-color:#8b7a68!important}
+.chip.on[data-chip="Shop"]{background:#c98a3f;border-color:#a56a22}
+.chip.on[data-chip="On call"]{background:#8f7cab;border-color:#6a5a88}
+.hint a{color:var(--navy);font-weight:600}
+.install{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.install .steps{margin-top:8px}
+.install ol{margin:6px 0 0 18px;padding:0}
+.tabs{display:flex;gap:6px;margin:4px 0 8px}
+.tab{font:inherit;font-weight:600;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid #cdd3dd;background:var(--surface);color:var(--navy);cursor:pointer}
+.tab.on{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.install h4{margin:10px 0 2px;font-size:14px;color:var(--navy)}
+.install .steps p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.ibar{display:flex;gap:8px;margin-top:10px}
+.ibar .b{min-height:40px}
+.brand{display:flex;align-items:center;gap:20px;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:14px 20px;box-shadow:var(--shadow)}
+.brand img{width:140px;height:auto;display:block;flex:none}
+.brand h1{margin:0}
+.help{margin-left:auto;flex:none;font-weight:600;font-size:14px;color:var(--navy);text-decoration:none;border:1px solid #cdd3dd;border-radius:20px;padding:0 14px;min-height:40px;display:flex;align-items:center;white-space:nowrap;background:var(--surface)}
+.hint{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.hint p{margin:0 0 4px}
+td.ck{text-align:center}
+td.ck input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--navy);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.chips .typesel{flex:1 1 130px;min-width:0;width:auto;font-size:13px;font-weight:600;padding:3px 8px;border-radius:999px;min-height:30px;color:var(--navy)}
+.chip{font:inherit;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;border:1px solid #cdd3dd;background:var(--surface);color:var(--navy);cursor:pointer}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+#tTypes{text-align:left;font-size:13px;font-weight:600;line-height:1.5}
+.combo{position:relative}
+.suggest{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:3px;max-height:260px;overflow-y:auto;background:var(--surface);border:1px solid #cdd3dd;border-radius:10px;box-shadow:0 8px 24px rgba(0,16,54,.18)}
+.suggest button{display:block;width:100%;text-align:left;font:inherit;padding:12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer}
+.suggest button:last-child{border-bottom:0}
+.suggest button:hover{background:var(--gold-soft)}
+#msg{font-size:13px;color:var(--muted);margin-left:4px}
+#toast{position:fixed;left:10px;right:10px;bottom:12px;z-index:50;display:none;padding:12px 40px 12px 14px;border-radius:10px;font-size:15px;line-height:1.35;box-shadow:0 6px 24px rgba(0,16,54,.35);background:#001036;color:#fff;border-left:6px solid #e19a11;max-width:560px;margin:0 auto}
+#totop{position:fixed;right:12px;bottom:16px;z-index:40;width:46px;height:46px;border-radius:50%;border:0;background:#001036;color:#e19a11;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,16,54,.35);display:none;align-items:center;justify-content:center}
+#totop.show{display:flex}
+.wrap{padding-bottom:84px}
+#toast.bad{background:#7a1020;border-left-color:#ffb3bd}
+#toast.good{background:#0b4a2a;border-left-color:#7ee2a8}
+#toast button{position:absolute;top:6px;right:8px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+input.invalid{outline:2px solid #c8102e;background:#fff0f2}
+html{-webkit-text-size-adjust:100%}
+@media (max-width:720px){
+  .wrap{padding:14px 12px 32px}
+  h1{font-size:20px}
+  .hdr{padding:14px;grid-template-columns:1fr 1fr}
+  .hdr>div:nth-child(1),.hdr>div:nth-child(2),.hdr>div:last-child{grid-column:1/-1}
+  .grid{overflow:visible;background:none;border:0;box-shadow:none;border-radius:0}
+  table,tbody,tr,td{display:block}
+  table{min-width:0}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:14px;box-shadow:var(--shadow)}
+  tbody tr.off-blue{background:var(--blue-soft);border-color:#9fbdee}
+  tbody tr.off-yellow{background:var(--yellow-soft);border-color:#ebcf6a}
+  tbody tr.off-green{background:var(--green-soft);border-color:#93cf9f}
+  td,td[data-label]{border:0;padding:0;min-width:0}
+  tr.off-blue td,tr.off-yellow td,tr.off-green td{background:transparent}
+  td.d{grid-column:1;grid-row:1;align-self:center;font-size:16px}
+  td.fdc{grid-column:2;grid-row:1;justify-self:end}
+  td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
+  td[data-label="Client"],td[data-label="Notes/LSD"],td[data-label="Day off type (if any)"]{grid-column:1/-1}
+  input,select{font-size:16px;min-height:44px;width:100%!important;min-width:0!important}
+  .chips .typesel{width:auto!important;flex:1 1 130px;font-size:14px;min-height:34px}
+  .fd{min-height:40px;font-size:14px;padding:6px 12px}
+  tfoot,tfoot tr{display:flex}
+  tfoot tr{flex-wrap:wrap;gap:8px 24px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+  tfoot td{background:none;border:0;padding:0}
+  tfoot td:first-child{flex-basis:100%}
+  tfoot td#tTypes{flex-basis:100%}
+  tfoot td:empty{display:none}
+  .bar .b{flex:1 1 42%;min-height:46px}
+  .chip{min-height:34px;padding:4px 14px;font-size:14px}
+  td.ck{text-align:left}
+  td.ck input[type=checkbox]{width:30px!important;height:30px!important;min-height:0!important;margin-top:4px}
+  .brand{gap:14px;padding:12px 14px}
+  .brand img{width:92px}
+  .brand h1{font-size:18px}
+}
+@page{size:landscape}
+.ptxt{display:none}
+@media print{
+  .ptxt{display:block;white-space:pre-wrap;word-break:break-word;font-size:10.5px;line-height:1.25}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #totop,.bar,.fd,.csvbox,.chip,.install,.noprint,.hint,.status,.help,.cur,#toast,.step .b{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .brand{gap:12px;margin:0 0 6px;padding:4px 10px;border-radius:0;box-shadow:none;border-top-width:3px}
+  .brand img{width:46px;height:auto}
+  .brand h1{font-size:16px}
+  .hdr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 6px;padding:5px 10px;border-radius:0;box-shadow:none}
+  .hdr>div{grid-column:auto!important;min-width:0}
+  .hdr label{font-size:9px;margin:0 0 1px}
+  .hdr input{font-size:12px;padding:1px 2px}
+  #pcur{font-size:12px;font-weight:600;padding:0}
+  .grid{overflow:visible;border:0;border-radius:0;box-shadow:none}
+  table{min-width:0;width:100%;font-size:10.5px}
+  th{background:#e9ebf0;color:#000;padding:3px 5px;font-size:9.5px}
+  td,td[data-label]{padding:1px 5px;min-width:0!important}
+  td.d{min-width:0;font-size:10.5px}
+  tr{break-inside:avoid}
+  tr.off-blue td,tr.off-yellow td,tr.off-green td{background:#fff}
+  select.noval{visibility:hidden}
+  .chips{margin-top:2px}
+  input,select{border:0;padding:1px 2px;font-size:10.5px;appearance:none;background:transparent;width:100%!important}
+  tfoot td{padding:3px 5px;font-weight:600}
+}
+</style>
+<style>
+/* Support staff page additions */
+tr.wknd td{background:#dfe3e9}
+tr.wknd td.d{color:#3a4458}
+td[data-label="Daily description"]{min-width:220px}
+td[data-label="Shop hours"],td[data-label="OT hours"]{min-width:96px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--gold);color:var(--navy);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:3px}
+.other{margin:10px 0 0;font-size:13px}
+.other a{color:var(--navy);font-weight:600}
+@media (max-width:720px){
+  td[data-label="Daily description"],td[data-label="Notes"]{grid-column:1/-1}
+  tbody tr.wknd{background:#dfe3e9;border-color:#c3c9d2}
+  tr.wknd td{background:transparent}
+}
+@media print{tr.wknd td{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="../logo.png" alt="Boreal E-line Pump Down" width="150" height="114">
+    <h1>Support Staff Timesheet<span class="tag">Pumpdown</span></h1>
+    <a class="help noprint" href="help.html">? Help</a>
+  </div>
+  <p class="status" id="status" role="status"></p>
+
+  <div class="install" id="install" hidden>
+    <div><b>Add this to your home screen</b> so it opens like an app and works with no signal.</div>
+    <div class="steps" id="installSteps" hidden></div>
+    <div class="ibar">
+      <button class="b p" id="installGo" type="button">Show me how</button>
+      <button class="b" id="installHide" type="button">Hide</button>
+    </div>
+  </div>
+
+  <div class="hdr">
+    <div><label for="emp">Employee name</label><div class="combo"><input id="emp" type="text" autocomplete="off"><div class="suggest" id="emplist" hidden></div></div></div>
+    <div><label for="pos">Position</label><input id="pos" type="text"></div>
+    <div><label for="div">Division</label><input id="div" type="text"></div>
+    <div><label for="loc">Base</label><input id="loc" type="text"></div>
+    <div><label>Pay period</label>
+      <div class="step">
+        <button type="button" class="b" id="prev" aria-label="Previous pay period">&#8249;</button>
+        <div id="pcur" aria-live="polite"></div>
+        <button type="button" class="b" id="next" aria-label="Next pay period">&#8250;</button>
+      </div>
+      <button type="button" class="cur" id="now" hidden>Go to current period</button>
+    </div>
+  </div>
+
+  <div class="hint">
+    <p>New to this? <a href="help.html" style="color:var(--navy);font-weight:600">Read the how-to guide</a>.</p>
+    <p><b>Please enter hours only, not dollar amounts.</b></p>
+    <p><b>Daily description:</b> what you did that day. <b>Shop hours</b> are your regular hours, <b>OT hours</b> are overtime on top of that.</p>
+    <p><b>Day off type:</b> only on days you take off, or <b>Day off worked</b> if you worked a day you were scheduled off.</p>
+  </div>
+
+  <div class="grid">
+    <table>
+      <thead><tr>
+        <th>Date</th><th>Daily description</th><th>Notes</th><th>Shop hours</th><th>OT hours</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr><td colspan="3">Totals</td><td id="tShop" class="n" data-label="Shop hours">0.00</td><td id="tOt" class="n" data-label="OT hours">0.00</td><td id="tTypes" data-label="Days off"></td></tr></tfoot>
+    </table>
+  </div>
+
+  <div class="bar">
+    <button class="b p" id="email" type="button">Submit timesheet</button>
+    <button class="b" id="share" type="button">Share CSV</button>
+    <button class="b" id="csv" type="button">Download CSV</button>
+    <button class="b" id="print" type="button">Print</button>
+    <button class="b" id="clear" type="button">Clear this period</button>
+    <span id="msg" role="status"></span>
+    <button type="button" id="totop" aria-label="Back to top" title="Back to top">↑</button>
+    <div id="toast" role="alert"><span id="toasttext"></span><button type="button" id="toastx" aria-label="Close">×</button></div>
+  </div>
+  <p class="hint noprint" style="margin:8px 0 0"><a href="../reminders.ics">Add pay-day reminders to your calendar</a> (the 15th and the last day of each month).</p>
+  <p class="hint noprint" style="margin:8px 0 0">Want a copy for your own records? Tap <b>Download CSV</b>.</p>
+
+  <div class="csvbox" id="csvbox" hidden>
+    <label for="csvtext">CSV text. If the file didn't download, copy this instead.</label>
+    <textarea id="csvtext" readonly rows="8"></textarea>
+    <div class="bar"><button class="b p" id="copy" type="button">Copy CSV</button><button class="b" id="closebox" type="button">Close</button></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var c=window.TIMESHEET_CONFIG||{};
+  if(!c.PAUSED)return;
+  var d=document.createElement("div");
+  d.setAttribute("role","alert");
+  d.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px";
+  d.innerHTML='<div style="max-width:440px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 22px;box-shadow:var(--shadow)"><img src="../logo.png" alt="" width="120" style="height:auto"><h1 style="margin:14px 0 8px">Timesheet not in use</h1><p style="margin:0;color:var(--muted)"></p></div>';
+  d.querySelector("p").textContent=c.PAUSED_MESSAGE||"This timesheet isn't in use right now.";
+  document.body.appendChild(d);document.body.style.overflow="hidden";
+  var w=document.querySelector(".wrap");if(w){w.setAttribute("inert","");w.setAttribute("aria-hidden","true")}
+})();
+</script>
+<script>
+(function(){
+  // ---- Edit these to change the dropdowns and defaults ----
+  var DAY_TYPES=["Day off","Day off worked","Vacation/time off","Unpaid day taken"];
+  var DEFAULTS={pos:"",div:"Pumpdown",loc:"GP"};
+  var MAX_HOURS=24;
+  var cfg=window.TIMESHEET_CONFIG||{};
+  var APPS_SCRIPT_URL=cfg.APPS_SCRIPT_URL||"";
+  // ---------------------------------------------------------
+  // Every saved key starts with "ss-" so it never mixes with the field timesheet on the same site.
+  var KEY="ss-timesheet-v1",ROSTER_KEY="ss-roster-v1",OUTBOX="ss-outbox-v1",PENDING="ss-pending-v1",FLUSHLOCK="ss-flush-lock",INSTALL_KEY="ss-install-hidden";
+  var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var FIELDS=["desc","notes","shop","ot","type"];
+  var $=function(id){return document.getElementById(id)};
+  var state={hdr:{emp:"",pos:DEFAULTS.pos,div:DEFAULTS.div,loc:DEFAULTS.loc},period:"",entries:{}};
+
+  function pad(n){return n<10?"0"+n:""+n}
+  function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+  function say(t){$("msg").textContent=t;if(t)setTimeout(function(){if($("msg").textContent===t)$("msg").textContent=""},6000)}
+  (function(){
+    var b=$("totop"),on=false;
+    function check(){var show=(window.pageYOffset||document.documentElement.scrollTop)>400;if(show!==on){on=show;b.classList.toggle("show",show)}}
+    window.addEventListener("scroll",check,{passive:true});
+    b.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};check();
+  })();
+  var toastTimer=null;
+  function notify(t,kind){
+    var el=$("toast");$("toasttext").textContent=t;el.className=kind||"";el.style.display="block";
+    clearTimeout(toastTimer);
+    if(kind!=="bad")toastTimer=setTimeout(function(){el.style.display="none"},15000);
+  }
+  $("toastx").onclick=function(){$("toast").style.display="none"};
+
+  // Pay periods: "2026-11-1" = 1st–15th, "2026-11-2" = 16th–end of month
+  function parsePeriod(p){var a=p.split("-"),y=+a[0],m=+a[1]-1,h=+a[2];return {y:y,m:m,start:h===1?1:16,end:h===1?15:new Date(y,m+1,0).getDate()}}
+  function periodLabel(p){var o=parsePeriod(p);return MON[o.m]+" "+o.start+"–"+o.end+", "+o.y}
+  function periodForDate(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+(d.getDate()<=15?1:2)}
+  function periodDates(){var p=parsePeriod(state.period),a=[];for(var d=p.start;d<=p.end;d++)a.push(p.y+"-"+pad(p.m+1)+"-"+pad(d));return a}
+  function typeOpts(cur){var h='<option value="">Day off type…</option>';DAY_TYPES.forEach(function(o){h+='<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>'});return h}
+
+  function renderRows(){
+    var p=parsePeriod(state.period),html="";
+    for(var day=p.start;day<=p.end;day++){
+      var dt=new Date(p.y,p.m,day),key=p.y+"-"+pad(p.m+1)+"-"+pad(day);
+      var e=state.entries[key]||{},wk=dt.getDay()===0||dt.getDay()===6;
+      html+='<tr class="'+(wk?'wknd':'')+'" data-date="'+key+'">'+
+        '<td class="d">'+WD[dt.getDay()]+' '+MON[p.m]+' '+day+'</td>'+
+        '<td data-label="Daily description"><input type="text" data-k="desc" aria-label="Daily description" value="'+esc(e.desc)+'"><div class="chips"><select data-k="type" class="typesel" aria-label="Day off type. Only for days off, or a scheduled day off you worked">'+typeOpts(e.type)+'</select></div></td>'+
+        '<td data-label="Notes"><input type="text" data-k="notes" aria-label="Notes" value="'+esc(e.notes)+'"></td>'+
+        '<td class="n" data-label="Shop hours"><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-k="shop" aria-label="Shop hours" value="'+esc(e.shop)+'" style="width:84px"></td>'+
+        '<td class="n" data-label="OT hours"><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-k="ot" aria-label="Overtime hours" value="'+esc(e.ot)+'" style="width:84px"></td>'+
+        '<td class="fdc"><button type="button" class="fd" data-fill="1" title="Copy everything from the row above"'+(day===p.start?' disabled':'')+'>Fill from above</button><button type="button" class="fd" data-clear="1" title="Empty this day">Clear day</button></td>'+
+      '</tr>';
+    }
+    $("rows").innerHTML=html;
+    $("rows").querySelectorAll("tr").forEach(syncColours);
+    totals();
+  }
+
+  function totals(){
+    var shop=0,ot=0,counts={};
+    DAY_TYPES.forEach(function(t){counts[t]=0});
+    periodDates().forEach(function(k){
+      var e=state.entries[k];if(!e)return;
+      shop+=num(e.shop);ot+=num(e.ot);
+      if(e.type&&counts.hasOwnProperty(e.type))counts[e.type]++;
+    });
+    $("tShop").textContent=shop.toFixed(2);
+    $("tOt").textContent=ot.toFixed(2);
+    $("tTypes").innerHTML=DAY_TYPES.filter(function(d){return counts[d]>0}).map(function(d){return '<div>'+esc(d)+': '+counts[d]+'</div>'}).join("");
+    return {shop:shop,ot:ot,counts:counts};
+  }
+  function typesList(c){return DAY_TYPES.filter(function(d){return c[d]>0}).map(function(d){return d+": "+c[d]})}
+
+  var savedText="Entries save on this device as you type.";
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));savedText="Saved on this device at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+    catch(e){savedText="Couldn't save on this device."}
+    showStatus();
+  }
+  function showStatus(){
+    var parts=[savedText];
+    if(!APPS_SCRIPT_URL)parts.push("Submitting isn't set up yet (config.js)");
+    if(!navigator.onLine)parts.push("Offline");
+    var n=getOutbox().length;if(n)parts.push(n+(n===1?" timesheet":" timesheets")+" waiting to send");
+    $("status").textContent=parts.join(" · ");
+  }
+  function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state.hdr=s.hdr||state.hdr;state.entries=s.entries||{}}}catch(e){}}
+
+  // A day off (other than "Day off worked") puts its name in Daily description, so it's never blank.
+  function isOffLabel(v){return DAY_TYPES.indexOf(v)>=0}
+  function typeToDesc(tr){
+    var sel=tr.querySelector('[data-k="type"]'),inp=tr.querySelector('[data-k="desc"]'),date=tr.getAttribute("data-date");
+    var v=sel.value,cur=inp.value.trim();
+    if(v&&v!=="Day off worked"){if(!cur||isOffLabel(cur))inp.value=v}
+    else if(isOffLabel(cur))inp.value="";
+    (state.entries[date]=state.entries[date]||{}).desc=inp.value;
+    syncColours(tr);
+  }
+  var KC={"day off":"k-dayoff","day off worked":"k-worked","vacation/time off":"k-vac","unpaid day taken":"k-unpaid"};
+  function syncColours(tr){
+    var inp=tr.querySelector('[data-k="desc"]'),sel=tr.querySelector('[data-k="type"]');if(!inp)return;
+    Object.keys(KC).forEach(function(k){inp.classList.remove(KC[k]);sel.classList.remove(KC[k])});
+    sel.classList.toggle("noval",!sel.value);
+    var v=inp.value.trim().toLowerCase();if(KC[v])inp.classList.add(KC[v]);
+    if(sel.value)sel.classList.add(KC[sel.value.toLowerCase()]);
+  }
+
+  $("rows").addEventListener("input",function(ev){
+    var t=ev.target,k=t.getAttribute("data-k");if(!k)return;
+    var tr=t.closest("tr"),date=tr.getAttribute("data-date");
+    (state.entries[date]=state.entries[date]||{})[k]=t.value;
+    if(k==="desc"){
+      var sel=tr.querySelector('[data-k="type"]'),cv=t.value.trim();
+      // Typing what you did means you worked, so it clears a day-off type (but "Day off worked" fits with work).
+      if(sel.value&&sel.value!=="Day off worked"&&cv&&!isOffLabel(cv)){sel.value="";state.entries[date].type="";say("Day off type removed: you entered work for that day.")}
+      syncColours(tr);
+    }
+    totals();save();
+  });
+  $("rows").addEventListener("change",function(ev){
+    var t=ev.target;if(t.tagName!=="SELECT")return;
+    var tr=t.closest("tr"),date=tr.getAttribute("data-date");
+    (state.entries[date]=state.entries[date]||{}).type=t.value;
+    typeToDesc(tr);totals();save();
+  });
+  ["emp","pos","div","loc"].forEach(function(id){$(id).addEventListener("input",function(){state.hdr[id]=$(id).value;save()})});
+  document.addEventListener("input",function(e){if(e.target&&e.target.classList)e.target.classList.remove("invalid")});
+
+  function copyField(tr,prev,k){
+    var src=prev.querySelector('[data-k="'+k+'"]'),dst=tr.querySelector('[data-k="'+k+'"]');if(!src||!dst)return;
+    dst.value=src.value;
+    (state.entries[tr.getAttribute("data-date")]=state.entries[tr.getAttribute("data-date")]||{})[k]=dst.value;
+  }
+  $("rows").addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-fill]");
+    if(b&&!b.disabled){
+      var tr=b.closest("tr"),prev=tr.previousElementSibling;if(!prev)return;
+      FIELDS.forEach(function(k){copyField(tr,prev,k)});syncColours(tr);
+      totals();save();say("Filled from the row above.");return;
+    }
+    b=ev.target.closest("[data-clear]");if(!b)return;
+    if(!b.getAttribute("data-armed")){
+      b.setAttribute("data-armed","1");b.textContent="Tap again";b.style.background="#fde8ea";
+      setTimeout(function(){b.removeAttribute("data-armed");b.textContent="Clear day";b.style.background=""},3000);return;
+    }
+    b.removeAttribute("data-armed");b.textContent="Clear day";b.style.background="";
+    var row=b.closest("tr");
+    FIELDS.forEach(function(k){var el=row.querySelector('[data-k="'+k+'"]');if(el)el.value=""});
+    delete state.entries[row.getAttribute("data-date")];
+    syncColours(row);totals();save();say("Cleared "+row.querySelector("td.d").textContent+".");
+  });
+  $("rows").addEventListener("keydown",function(ev){
+    if(!(ev.ctrlKey||ev.metaKey)||ev.key.toLowerCase()!=="d")return;
+    var t=ev.target,k=t.getAttribute&&t.getAttribute("data-k");if(!k)return;
+    var tr=t.closest("tr"),prev=tr.previousElementSibling;ev.preventDefault();if(!prev)return;
+    copyField(tr,prev,k);if(k==="type")typeToDesc(tr);syncColours(tr);totals();save();
+  });
+
+  function shiftPeriod(p,dir){
+    var a=p.split("-"),y=+a[0],m=+a[1]-1,h=+a[2];
+    if(dir>0){if(h===1)h=2;else{h=1;m++}}else{if(h===2)h=1;else{h=2;m--}}
+    var d=new Date(y,m,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+h;
+  }
+  function setPeriod(p){resetClear();state.period=p;$("pcur").textContent=periodLabel(p);$("now").hidden=(p===periodForDate(new Date()));renderRows();save()}
+  $("prev").onclick=function(){setPeriod(shiftPeriod(state.period,-1))};
+  $("next").onclick=function(){setPeriod(shiftPeriod(state.period,1))};
+  $("now").onclick=function(){setPeriod(periodForDate(new Date()))};
+
+  var swapped=[];
+  window.addEventListener("beforeprint",function(){
+    try{document.activeElement&&document.activeElement.blur()}catch(e){}
+    document.querySelectorAll("#rows input[type=text]").forEach(function(inp){
+      var s=document.createElement("span");s.className="ptxt";s.textContent=inp.value;inp.style.display="none";inp.parentNode.insertBefore(s,inp);swapped.push([inp,s]);
+    });
+  });
+  window.addEventListener("afterprint",function(){swapped.forEach(function(x){x[0].style.display="";x[1].remove()});swapped=[]});
+  $("print").onclick=function(){window.print()};
+
+  var clearTimer=null;
+  function resetClear(){clearTimeout(clearTimer);clearTimer=null;$("clear").textContent="Clear this period"}
+  $("clear").onclick=function(){
+    if(!clearTimer){$("clear").textContent="Tap again to clear "+periodLabel(state.period);clearTimer=setTimeout(resetClear,4000);return}
+    resetClear();periodDates().forEach(function(k){delete state.entries[k]});renderRows();save();say("Period cleared.");
+  };
+
+  // ---- CSV ----
+  function q(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  function xt(v){ // keep things like "11-5" from turning into dates in Excel
+    v=v==null?"":String(v);
+    if(/^\s*[\d\/\-\.:,\s]*\d[\d\/\-\.:,\s]*$/.test(v)||/^\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\.]*\d/i.test(v)){var f='="'+v.replace(/"/g,'""')+'"';return '"'+f.replace(/"/g,'""')+'"'}
+    return q(v);
+  }
+  function buildCsv(){
+    var t=totals(),out=[];
+    out.push(["Employee name",state.hdr.emp].map(q).join(","));
+    out.push(["Position",state.hdr.pos].map(q).join(","));
+    out.push(["Division",state.hdr.div].map(q).join(","));
+    out.push(["Base",state.hdr.loc].map(q).join(","));
+    out.push(["Pay period",periodLabel(state.period)].map(q).join(","));
+    out.push("");
+    out.push(["Date","Daily description","Notes","Shop hours","OT hours","Day off","Day off worked","Vacation/time off","Unpaid day taken"].map(q).join(","));
+    periodDates().forEach(function(k){
+      var e=state.entries[k]||{};
+      out.push([q(k),xt(e.desc),xt(e.notes),q(e.shop),q(e.ot)].concat(DAY_TYPES.map(function(d){return e.type===d?"1":""})).join(","));
+    });
+    out.push(["Totals","","",t.shop.toFixed(2),t.ot.toFixed(2)].concat(DAY_TYPES.map(function(d){return t.counts[d]||""})).map(q).join(","));
+    return out.join("\n");
+  }
+  function csvName(){
+    var o=parsePeriod(state.period),who=(state.hdr.emp||"").trim().replace(/[^\w]+/g,"-").replace(/^-+|-+$/g,"")||"Employee";
+    return "Timesheet_"+who+"_"+o.y+"-"+pad(o.m+1)+"-"+pad(o.start)+"_to_"+pad(o.end)+".csv";
+  }
+  function download(csv){
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}));
+    a.download=csvName();document.body.appendChild(a);a.click();a.remove();
+  }
+  function showCsv(csv){$("csvtext").value=csv;$("csvbox").hidden=false;try{$("csvbox").scrollIntoView({block:"nearest"})}catch(e){}}
+  $("copy").onclick=function(){
+    var ta=$("csvtext"),ok=false;ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+    try{ok=document.execCommand("copy")}catch(e){}
+    if(!ok&&navigator.clipboard){navigator.clipboard.writeText(ta.value).then(function(){say("CSV copied.")},function(){say("Press and hold the text to copy it.")});return}
+    say(ok?"CSV copied.":"Press and hold the text to copy it.");
+  };
+  $("closebox").onclick=function(){$("csvbox").hidden=true};
+  $("share").onclick=function(){
+    if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
+    if(!filledDays()){notify("Nothing to share yet. Fill in at least one day.","bad");return}
+    var csv=buildCsv(),name=csvName(),title=name.replace(/\.csv$/i,""),file=null;
+    try{file=new File(["﻿"+csv],name,{type:"text/csv;charset=utf-8"})}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      navigator.share({files:[file],title:title,text:title}).catch(function(err){
+        if(err&&err.name==="AbortError")return;
+        try{download(csv)}catch(e){}showCsv(csv);notify("Sharing isn't available here, so the CSV was downloaded. Attach it to an email yourself.");
+      });return;
+    }
+    try{download(csv)}catch(e){}showCsv(csv);notify("This browser can't open the share sheet, so the CSV was downloaded. Attach it to an email yourself.");
+  };
+  $("csv").onclick=function(){var csv=buildCsv();try{download(csv)}catch(e){}showCsv(csv);say("If no file downloaded, copy the text below.")};
+
+  function sheetData(){
+    var t=totals();
+    return {
+      kind:"support",
+      employee:state.hdr.emp||"",position:state.hdr.pos||"",division:state.hdr.div||"",location:state.hdr.loc||"",
+      period:periodLabel(state.period),
+      rows:periodDates().map(function(k){
+        var e=state.entries[k]||{};
+        return {date:k,description:e.desc||(e.type&&e.type!=="Day off worked"?e.type:""),notes:e.notes||"",shop:e.shop||"",ot:e.ot||"",type:e.type||""};
+      }),
+      totals:{shop:t.shop.toFixed(2),ot:t.ot.toFixed(2),days:typesList(t.counts)}
+    };
+  }
+
+  // ---- Employee list (from the Airtable Employees table, through the script) ----
+  var roster=[];
+  function findEmployee(n){n=(n||"").trim().toLowerCase();for(var i=0;i<roster.length;i++){if(roster[i].name.trim().toLowerCase()===n)return roster[i]}return null}
+  function setRoster(list){roster=(list||[]).filter(function(e){return e&&e.name});$("emp").placeholder=roster.length?"Start typing your name":""}
+  function loadRoster(force){
+    var cached=null;
+    try{cached=JSON.parse(localStorage.getItem(ROSTER_KEY)||"null");if(cached&&cached.list)setRoster(cached.list)}catch(e){cached=null}
+    if(!APPS_SCRIPT_URL||!navigator.onLine)return Promise.resolve(false);
+    if(!force&&cached&&cached.list&&cached.list.length&&Date.now()-cached.at<3600000)return Promise.resolve(false);
+    return fetch(APPS_SCRIPT_URL+"?action=employees").then(function(r){return r.json()}).then(function(j){
+      if(j&&j.ok&&j.employees){setRoster(j.employees);try{localStorage.setItem(ROSTER_KEY,JSON.stringify({at:Date.now(),list:j.employees}))}catch(e){}return true}
+      return false;
+    }).catch(function(){return false});
+  }
+  function applyEmployee(){
+    var e=findEmployee($("emp").value);if(!e)return;
+    if($("emp").value!==e.name)$("emp").value=e.name;state.hdr.emp=e.name;
+    if(e.position){$("pos").value=e.position;state.hdr.pos=e.position}
+    if(e.division){$("div").value=e.division;state.hdr.div=e.division}
+    if(e.location){$("loc").value=e.location;state.hdr.loc=e.location}
+    save();
+  }
+  $("emp").addEventListener("change",applyEmployee);
+  function hideSuggest(){$("emplist").hidden=true}
+  function showSuggest(){
+    var box=$("emplist");if(!roster.length){box.hidden=true;return}
+    var s=$("emp").value.trim().toLowerCase();
+    var list=roster.filter(function(e){return !s||e.name.toLowerCase().indexOf(s)!==-1}).slice(0,60);box._list=list;
+    if(list.length===1&&list[0].name.trim().toLowerCase()===s){box.hidden=true;return}
+    if(!list.length){box.innerHTML='<div style="padding:12px;color:var(--muted);font-size:13px">No match. Check the spelling.</div>';box.hidden=false;return}
+    box.innerHTML=list.map(function(e,i){return '<button type="button" data-n="'+i+'">'+esc(e.name)+'</button>'}).join("");box.hidden=false;
+  }
+  function pickEmployee(e){$("emp").value=e.name;applyEmployee();hideSuggest();$("emp").blur()}
+  $("emplist").addEventListener("mousedown",function(ev){var b=ev.target.closest("button[data-n]");if(!b)return;ev.preventDefault();pickEmployee($("emplist")._list[+b.getAttribute("data-n")])});
+  $("emp").addEventListener("focus",showSuggest);
+  $("emp").addEventListener("input",function(){applyEmployee();showSuggest()});
+  $("emp").addEventListener("blur",function(){setTimeout(hideSuggest,200)});
+  $("emp").addEventListener("keydown",function(ev){
+    if(ev.key==="Escape")hideSuggest();
+    if(ev.key==="Enter"&&!$("emplist").hidden){var l=$("emplist")._list;if(l&&l.length===1){ev.preventDefault();pickEmployee(l[0])}}
+  });
+
+  // ---- Sending: saved on the phone first, retried until the script confirms ----
+  var SEND_TIMEOUT=25000,BACKOFF=[30,60,120,300,600],sending=false,flushing=false,flushTimer=null,inflight={};
+  function getOutbox(){try{return JSON.parse(localStorage.getItem(OUTBOX)||"[]")}catch(e){return []}}
+  function setOutbox(a){try{localStorage.setItem(OUTBOX,JSON.stringify(a));return true}catch(e){return false}}
+  function removeFromOutbox(id){setOutbox(getOutbox().filter(function(i){return i.id!==id}))}
+  function updateOutbox(id,fn){var a=getOutbox();for(var i=0;i<a.length;i++){if(a[i].id===id){fn(a[i]);break}}setOutbox(a)}
+  function newId(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2)}
+  function hashStr(x){var h=5381;for(var i=0;i<x.length;i++){h=((h<<5)+h+x.charCodeAt(i))|0}return (h>>>0).toString(36)}
+  function getPending(){try{return JSON.parse(localStorage.getItem(PENDING)||"{}")}catch(e){return {}}}
+  function setPending(o){try{localStorage.setItem(PENDING,JSON.stringify(o))}catch(e){}}
+  function idFor(subject,data){
+    var h=hashStr(JSON.stringify(data)),m=getPending(),cur=m[subject];if(cur&&cur.h===h)return cur.id;
+    var id=newId();m[subject]={h:h,id:id,t:Date.now()};
+    var ks=Object.keys(m);if(ks.length>20){ks.sort(function(a,b){return m[a].t-m[b].t});delete m[ks[0]]}
+    setPending(m);return id;
+  }
+  function clearPending(subject){var m=getPending();delete m[subject];setPending(m)}
+  function fetchJson(url,opts){
+    var ctl=null,timer=null,guard=null;
+    try{ctl=new AbortController();opts.signal=ctl.signal;timer=setTimeout(function(){ctl.abort()},SEND_TIMEOUT)}catch(e){}
+    var limit=new Promise(function(_,rej){guard=setTimeout(function(){rej(new Error("timeout"))},SEND_TIMEOUT+2000)});
+    function done(){clearTimeout(timer);clearTimeout(guard)}
+    return Promise.race([fetch(url,opts).then(function(r){return r.json()}),limit]).then(function(j){done();return j},function(e){done();throw e});
+  }
+  function post(p){
+    return fetchJson(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({submissionId:p.id,subject:p.subject,data:p.data})})
+      .then(function(j){if(j&&j.ok)return {ok:true,note:j.note||""};return {ok:false,retry:!(j&&j.retry===false),retryAfter:(j&&+j.retryAfter)||0,error:(j&&j.error)||""}});
+  }
+  function attempt(item){
+    inflight[item.id]=true;
+    return post(item).catch(function(){return {ok:false,retry:true}}).then(function(res){
+      delete inflight[item.id];
+      if(res.ok){removeFromOutbox(item.id);clearPending(item.subject);return {done:true,ok:true,note:res.note}}
+      if(res.retry===false){removeFromOutbox(item.id);return {done:true,ok:false,error:res.error}}
+      var tries=(item.tries||0)+1,delay=Math.max(Math.round(BACKOFF[Math.min(tries-1,BACKOFF.length-1)]*(1+Math.random()*0.3)*1000),(res.retryAfter||0)*1000);
+      updateOutbox(item.id,function(it){it.tries=tries;it.nextAt=Date.now()+delay});
+      return {done:false,ok:false,error:res.error};
+    });
+  }
+  function retrySoon(){var soon=Date.now()+Math.round(Math.random()*5000),a=getOutbox();a.forEach(function(i){if(!inflight[i.id]&&(i.nextAt||0)>soon)i.nextAt=soon});setOutbox(a)}
+  function scheduleFlush(minWait){
+    clearTimeout(flushTimer);var a=getOutbox().filter(function(i){return !inflight[i.id]});if(!a.length)return;
+    var soon=Infinity;a.forEach(function(i){soon=Math.min(soon,i.nextAt||0)});
+    flushTimer=setTimeout(flushOutbox,Math.max(minWait||1000,soon-Date.now()));
+  }
+  function lockFlush(){try{var t=+localStorage.getItem(FLUSHLOCK)||0;if(Date.now()-t<SEND_TIMEOUT+8000)return false;localStorage.setItem(FLUSHLOCK,String(Date.now()))}catch(e){}return true}
+  function unlockFlush(){try{localStorage.removeItem(FLUSHLOCK)}catch(e){}}
+  function flushOutbox(){
+    if(flushing||!navigator.onLine||!APPS_SCRIPT_URL){showStatus();return}
+    var a=getOutbox(),now=Date.now(),item=null;
+    for(var i=0;i<a.length;i++){if(!inflight[a[i].id]&&(a[i].nextAt||0)<=now){item=a[i];break}}
+    if(!item){showStatus();scheduleFlush();return}
+    if(!lockFlush()){scheduleFlush(5000);return}
+    flushing=true;showStatus();
+    attempt(item).then(function(r){
+      flushing=false;unlockFlush();
+      if(r.ok)notify("Your waiting timesheet was submitted."+(r.note?" "+r.note:""),"good");
+      else if(r.done)notify("A waiting timesheet couldn't be submitted: "+(r.error||"please check it and submit again."),"bad");
+      showStatus();flushOutbox();
+    });
+  }
+
+  function filledDays(){var n=0;periodDates().forEach(function(k){var e=state.entries[k];if(e&&(e.desc||e.notes||e.shop||e.ot||e.type))n++});return n}
+  function flag(date,k){
+    var rows=document.querySelectorAll("#rows tr");
+    for(var i=0;i<rows.length;i++){if(rows[i].getAttribute("data-date")===date){var el=rows[i].querySelector('[data-k="'+k+'"]');el.classList.add("invalid");el.scrollIntoView({block:"center"});el.focus();break}}
+  }
+  function badValue(){
+    var dates=periodDates();
+    for(var i=0;i<dates.length;i++){
+      var k=dates[i],e=state.entries[k]||{},s=e.shop===""||e.shop==null?0:Number(e.shop),o=e.ot===""||e.ot==null?0:Number(e.ot);
+      if(!isFinite(s)||s<0||s>MAX_HOURS){flag(k,"shop");return "Shop hours must be between 0 and "+MAX_HOURS+" (check "+k+")."}
+      if(!isFinite(o)||o<0||o>MAX_HOURS){flag(k,"ot");return "OT hours must be between 0 and "+MAX_HOURS+" (check "+k+")."}
+      if(s+o>MAX_HOURS){flag(k,"ot");return "Shop + OT hours can't be more than "+MAX_HOURS+" in one day (check "+k+")."}
+    }
+    return "";
+  }
+  function missingDays(){
+    var miss=periodDates().filter(function(k){var e=state.entries[k]||{};return !String(e.desc||"").trim()});
+    if(!miss.length)return "";
+    var names=miss.slice(0,4).map(function(k){var d=new Date(k+"T12:00:00");return MON[d.getMonth()]+" "+d.getDate()});
+    flag(miss[0],"desc");
+    return "Fill in every day before submitting. Missing: "+names.join(", ")+(miss.length>4?" and "+(miss.length-4)+" more":"")+". Use a Daily description or a Day off type.";
+  }
+  function resetSend(){sending=false;$("email").disabled=false;$("email").textContent="Submit timesheet"}
+  function submit(){
+    if(sending)return;
+    if(!APPS_SCRIPT_URL){notify("Submitting isn't set up yet: paste the script URL into config.js.","bad");return}
+    if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
+    if(!filledDays()){notify("Nothing to submit yet. Fill in at least one day.","bad");return}
+    var why=badValue()||missingDays();if(why){notify(why,"bad");return}
+    sending=true;$("email").disabled=true;
+    function go(){
+      var data=sheetData(),subject="Support staff timesheet – "+state.hdr.emp+" – "+periodLabel(state.period);
+      var item={id:idFor(subject,data),subject:subject,data:data,tries:0,nextAt:Date.now()+SEND_TIMEOUT+5000};
+      var qd=getOutbox().filter(function(i){return i.subject!==subject||inflight[i.id]});qd.push(item);
+      if(!setOutbox(qd))say("Couldn't save a waiting copy on this phone. Keep this page open until it says submitted.");
+      if(!navigator.onLine){updateOutbox(item.id,function(it){it.nextAt=0});resetSend();showStatus();say("You're offline. Your timesheet is saved on this phone and will submit when you're back online. Keep this page open.");return}
+      $("email").textContent="Sending…";
+      attempt(item).then(function(r){
+        resetSend();
+        if(r.ok)notify("Timesheet submitted."+(r.note?" "+r.note:""),"good");
+        else if(r.done){showCsv(buildCsv());notify("Not submitted"+(r.error?": "+r.error:".")+" The text below is a backup copy.","bad")}
+        else notify("Not sent yet. Your timesheet is saved on this phone and will keep trying while this page is open.");
+        showStatus();scheduleFlush();
+      });
+    }
+    if(roster.length&&!findEmployee(state.hdr.emp)){
+      if(navigator.onLine){say("Checking the employee list…");loadRoster(true).then(function(){if(findEmployee(state.hdr.emp))go();else{resetSend();say("Pick your name from the list.");$("emp").focus()}});return}
+      resetSend();say("Pick your name from the list.");$("emp").focus();return;
+    }
+    go();
+  }
+  $("email").onclick=submit;
+
+  // ---- Add to home screen box (phones only) ----
+  var deferredInstall=null;
+  function isStandalone(){return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true}
+  function phoneType(){var ua=navigator.userAgent||"";if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))return "ios";if(/Android/i.test(ua))return "android";return ""}
+  var IOS_STEPS='<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>';
+  var ANDROID_STEPS='<ol><li>Tap the browser <b>menu</b> (three dots).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b> or <b>Add</b>.</li></ol>';
+  function setupInstall(){
+    var force=/[?&]install(=|&|$)/.test(location.search),pf=phoneType();
+    if(!force){if(!pf||isStandalone())return;try{var t=+localStorage.getItem(INSTALL_KEY)||0;if(t&&Date.now()-t<30*24*3600*1000)return}catch(e){}}
+    var box=$("install"),steps=$("installSteps"),which=pf||"ios";
+    function draw(){steps.innerHTML='<div class="tabs"><button type="button" class="tab'+(which==="ios"?' on':'')+'" data-t="ios">iPhone</button><button type="button" class="tab'+(which==="android"?' on':'')+'" data-t="android">Android</button></div>'+(which==="ios"?IOS_STEPS:ANDROID_STEPS)}
+    draw();
+    steps.addEventListener("click",function(ev){var b=ev.target.closest("[data-t]");if(b){which=b.getAttribute("data-t");draw()}});
+    $("installGo").onclick=function(){
+      if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;box.hidden=true}).catch(function(){});return}
+      steps.hidden=!steps.hidden;
+    };
+    $("installHide").onclick=function(){try{localStorage.setItem(INSTALL_KEY,String(Date.now()))}catch(e){}box.hidden=true};
+    if(force)steps.hidden=false;box.hidden=false;
+  }
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;$("installGo").textContent="Install"});
+  window.addEventListener("appinstalled",function(){$("install").hidden=true});
+
+  load();
+  ["emp","pos","div","loc"].forEach(function(id){$(id).value=state.hdr[id]||""});
+  setPeriod(periodForDate(new Date()));
+  window.addEventListener("online",function(){showStatus();retrySoon();scheduleFlush();loadRoster()});
+  window.addEventListener("offline",showStatus);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){retrySoon();flushOutbox()}});
+  showStatus();retrySoon();flushOutbox();loadRoster();setupInstall();
+  if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});
+  }
+})();
+</script>
+</body>
+</html>
