@@ -183,7 +183,7 @@ html{-webkit-text-size-adjust:100%}
   <div class="brand">
     <img src="logo.png" alt="Boreal E-line Pump Down" width="150" height="114">
     <h1>Boreal E-line Pump Down Timesheet</h1>
-    <div class="ver" style="font-size:11px;color:#5b6678;margin:-8px 0 12px">Version 5.0</div>
+    <div class="ver" style="font-size:11px;color:#5b6678;margin:-8px 0 12px">Version 5.1</div>
     <a class="help noprint" href="help.html">? Help</a>
   </div>
   <p class="status" id="status" role="status"></p>
@@ -649,10 +649,10 @@ html{-webkit-text-size-adjust:100%}
     if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
       return navigator.share({files:[file],title:title,text:title}).catch(function(err){
         if(err&&err.name==="AbortError")return; // person closed the share sheet
-        saveFile(file);notify("Sharing isn't available here ("+((err&&err.name)||"unknown error")+"), so the Excel file was downloaded. Attach it to an email yourself.");
+        saveFile(file);notify("The Excel file was downloaded. Tap Open on the download message, then use Share in Excel or Sheets to send it.");
       });
     }
-    saveFile(file);notify("This browser can't open the share sheet, so the Excel file was downloaded. Attach it to an email yourself.");
+    saveFile(file);notify("The Excel file was downloaded. Tap Open on the download message, then use Share in Excel or Sheets to send it.");
   }
   setTimeout(prepareExcel,300); // build the file on open too, so a first tap doesn't have to wait
   $("share").onclick=function(){
