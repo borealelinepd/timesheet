@@ -1,7 +1,7 @@
 // Support staff timesheet settings. Edit once and leave alone.
 window.TIMESHEET_CONFIG = {
   // true = page shows a "not in use" notice. Set to false to put it in use.
-  PAUSED: false,
+  PAUSED: true,
   PAUSED_MESSAGE: "The support staff timesheet isn't in use right now. Your manager will let you know when it's back.",
 
   // Paste the Web app URL of the NEW support staff Google Apps Script here (ends in /exec).
