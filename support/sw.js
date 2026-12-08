@@ -1,7 +1,7 @@
 // Caches the support staff page so it opens offline. Bump CACHE to force everyone to refresh.
 // Only touches caches whose name starts with "ss-", so it never interferes with the field timesheet.
-var CACHE = "ss-timesheet-v4";
-var FILES = ["./", "index.html", "help.html", "help/name.jpg", "help/header.jpg", "help/day.jpg", "help/dayoff.jpg", "help/bottom.jpg", "config.js", "manifest.webmanifest", "../logo.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+var CACHE = "ss-timesheet-v5";
+var FILES = ["./", "index.html", "help.html", "help/name.jpg", "help/header.jpg", "help/day.jpg", "help/dayoff.jpg", "help/bottom.jpg", "config.js", "manifest.webmanifest", "../logo.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "../lib/jszip.min.js", "../lib/xlsx-fill.js", "../templates/support-timesheet.xlsx"];
 
 function fill() { return caches.open(CACHE).then(function (c) { return c.addAll(FILES); }); }
 

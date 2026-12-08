@@ -247,7 +247,7 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
 
   <div class="bar">
     <button class="b p" id="email" type="button">Submit timesheet</button>
-    <button class="b" id="share" type="button">Share CSV</button>
+    <button class="b" id="share" type="button">Share Excel</button>
     <button class="b" id="csv" type="button">Download CSV</button>
     <button class="b" id="print" type="button">Print</button>
     <button class="b" id="clear" type="button">Clear this period</button>
@@ -266,6 +266,8 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
 </div>
 
 <script src="config.js"></script>
+<script src="../lib/jszip.min.js"></script>
+<script src="../lib/xlsx-fill.js"></script>
 <script>
 (function(){
   var c=window.TIMESHEET_CONFIG||{};
@@ -506,18 +508,35 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
     say(ok?"CSV copied.":"Press and hold the text to copy it.");
   };
   $("closebox").onclick=function(){$("csvbox").hidden=true};
+  // Share Excel fills a copy of the Gun Loader timesheet template and opens the phone's share sheet with the .xlsx.
+  function excelData(){
+    var o=parsePeriod(state.period);
+    return {emp:state.hdr.emp||"",pos:state.hdr.pos||"",div:state.hdr.div||"",year:o.y,month:o.m,start:o.start,end:o.end,
+      rows:periodDates().map(function(k){
+        var e=state.entries[k]||{};
+        return {desc:e.desc||"",notes:e.notes||"",shop:e.shop,ot:e.ot,type:e.type||""};
+      })};
+  }
+  function excelFile(){
+    return fetch("../templates/support-timesheet.xlsx").then(function(r){if(!r.ok)throw new Error("template");return r.arrayBuffer()})
+      .then(function(bytes){return TimesheetXlsx.support(bytes,excelData())})
+      .then(function(blob){return new File([blob],csvName().replace(/\.csv$/i,".xlsx"),{type:blob.type})});
+  }
+  function saveFile(file){var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}
   $("share").onclick=function(){
     if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
     if(!filledDays()){notify("Nothing to share yet. Fill in at least one day.","bad");return}
-    var csv=buildCsv(),name=csvName(),title=name.replace(/\.csv$/i,""),file=null;
-    try{file=new File(["﻿"+csv],name,{type:"text/csv;charset=utf-8"})}catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
-      navigator.share({files:[file],title:title,text:title}).catch(function(err){
-        if(err&&err.name==="AbortError")return;
-        try{download(csv)}catch(e){}showCsv(csv);notify("Sharing isn't available here, so the CSV was downloaded. Attach it to an email yourself.");
-      });return;
-    }
-    try{download(csv)}catch(e){}showCsv(csv);notify("This browser can't open the share sheet, so the CSV was downloaded. Attach it to an email yourself.");
+    say("Making the Excel timesheet...");
+    excelFile().then(function(file){
+      var title=file.name.replace(/\.xlsx$/i,"");
+      if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+        return navigator.share({files:[file],title:title,text:title}).catch(function(err){
+          if(err&&err.name==="AbortError")return;
+          saveFile(file);notify("Sharing isn't available here, so the Excel file was downloaded. Attach it to an email yourself.");
+        });
+      }
+      saveFile(file);notify("This browser can't open the share sheet, so the Excel file was downloaded. Attach it to an email yourself.");
+    }).catch(function(){notify("Couldn't make the Excel timesheet. Please try again.","bad")});
   };
   $("csv").onclick=function(){var csv=buildCsv();try{download(csv)}catch(e){}showCsv(csv);say("If no file downloaded, copy the text below.")};
 

@@ -232,7 +232,7 @@ html{-webkit-text-size-adjust:100%}
 
   <div class="bar">
     <button class="b p" id="email" type="button">Submit timesheet</button>
-    <button class="b" id="share" type="button">Share CSV</button>
+    <button class="b" id="share" type="button">Share Excel</button>
     <button class="b" id="csv" type="button">Download CSV</button>
     <button class="b" id="print" type="button">Print</button>
     <button class="b" id="clear" type="button">Clear this period</button>
@@ -251,6 +251,8 @@ html{-webkit-text-size-adjust:100%}
 </div>
 
 <script src="config.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/xlsx-fill.js"></script>
 <script>
 (function(){
   // Paused: cover the page with a notice so nobody fills it in. Switch is PAUSED in config.js.
@@ -608,25 +610,36 @@ html{-webkit-text-size-adjust:100%}
   $("closebox").onclick=function(){$("csvbox").hidden=true};
   // Share CSV opens the phone's own share sheet (Mail, Gmail, Outlook, Messages, Drive...), so the file
   // goes out from the person's own account, not from this app.
+  // Share Excel fills a copy of the Boreal PD timesheet template and opens the phone's share sheet with the .xlsx.
+  // The file name is the email subject, e.g. Timesheet_John-Doe_2026-11-16_to_30.xlsx.
+  function excelData(){
+    var o=parsePeriod(state.period);
+    return {emp:state.hdr.emp||"",pos:state.hdr.pos||"",div:state.hdr.div||"",year:o.y,month:o.m,start:o.start,end:o.end,
+      rows:periodDates().map(function(k){
+        var e=state.entries[k]||{};
+        return {client:e.client||(e.type&&e.type!=="Day off worked"?e.type:""),notes:e.notes||"",unit:e.unit||"",loa:!!e.loa,meal:e.meal,km:e.km,type:e.type||""};
+      })};
+  }
+  function excelFile(){
+    return fetch("templates/field-timesheet.xlsx").then(function(r){if(!r.ok)throw new Error("template");return r.arrayBuffer()})
+      .then(function(bytes){return TimesheetXlsx.field(bytes,excelData())})
+      .then(function(blob){return new File([blob],csvName().replace(/\.csv$/i,".xlsx"),{type:blob.type})});
+  }
+  function saveFile(file){var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}
   $("share").onclick=function(){
     if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
     if(!filledDays()){notify("Nothing to share yet. Fill in at least one day.","bad");return}
-    var csv=buildCsv();
-    var name=csvName();
-    var title=name.replace(/\.csv$/i,""); // the email subject is the file name, e.g. Timesheet_John-Doe_2026-11-16_to_30
-    var file=null;
-    try{file=new File(["\ufeff"+csv],name,{type:"text/csv;charset=utf-8"})}catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
-      navigator.share({files:[file],title:title,text:title}).catch(function(err){
-        if(err&&err.name==="AbortError")return; // person closed the share sheet
-        try{download(csv)}catch(e){}
-        showCsv(csv);notify("Sharing isn't available here, so the CSV was downloaded. Attach it to an email yourself.");
-      });
-      return;
-    }
-    try{download(csv)}catch(e){}
-    showCsv(csv);
-    notify("This browser can't open the share sheet, so the CSV was downloaded. Attach it to an email yourself.");
+    say("Making the Excel timesheet...");
+    excelFile().then(function(file){
+      var title=file.name.replace(/\.xlsx$/i,"");
+      if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+        return navigator.share({files:[file],title:title,text:title}).catch(function(err){
+          if(err&&err.name==="AbortError")return; // person closed the share sheet
+          saveFile(file);notify("Sharing isn't available here, so the Excel file was downloaded. Attach it to an email yourself.");
+        });
+      }
+      saveFile(file);notify("This browser can't open the share sheet, so the Excel file was downloaded. Attach it to an email yourself.");
+    }).catch(function(){notify("Couldn't make the Excel timesheet. Please try again.","bad")});
   };
   $("csv").onclick=function(){
     var csv=buildCsv();
