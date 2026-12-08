@@ -627,32 +627,38 @@ html{-webkit-text-size-adjust:100%}
       .then(function(blob){return new File([blob],csvName().replace(/\.csv$/i,".xlsx"),{type:blob.type})});
   }
   function saveFile(file){var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}
-  // The file is built ahead of time after each change, so tapping Share can open the share sheet right away.
-  // Chrome on Android only allows the share sheet within a moment of the tap, so building it after the tap can fail.
-  var excelFileP=null,excelTimer=null;
+  // The file is built ahead of time after each change, and kept in excelReady once it is ready.
+  // Tapping Share with a ready file calls the share sheet straight from the tap, which Chrome on Android requires.
+  var excelFileP=null,excelReady=null,excelTimer=null;
   function prepareExcel(){
-    excelFileP=null;clearTimeout(excelTimer);
-    excelTimer=setTimeout(function(){excelTimer=null;excelFileP=excelFile();excelFileP.catch(function(){excelFileP=null})},300);
+    excelFileP=null;excelReady=null;clearTimeout(excelTimer);
+    excelTimer=setTimeout(function(){excelTimer=null;buildExcel()},300);
+  }
+  function buildExcel(){
+    excelFileP=excelFile();
+    excelFileP.then(function(f){excelReady=f},function(){excelFileP=null});
+    return excelFileP;
   }
   function currentExcel(){
-    if(excelTimer){clearTimeout(excelTimer);excelTimer=null;excelFileP=null}
-    if(!excelFileP){excelFileP=excelFile();excelFileP.catch(function(){excelFileP=null})}
-    return excelFileP;
+    if(excelTimer){clearTimeout(excelTimer);excelTimer=null}
+    return excelFileP||buildExcel();
+  }
+  function shareExcel(file){
+    var title=file.name.replace(/\.xlsx$/i,"");
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      return navigator.share({files:[file],title:title,text:title}).catch(function(err){
+        if(err&&err.name==="AbortError")return; // person closed the share sheet
+        saveFile(file);notify("Sharing isn't available here ("+((err&&err.name)||"unknown error")+"), so the Excel file was downloaded. Attach it to an email yourself.");
+      });
+    }
+    saveFile(file);notify("This browser can't open the share sheet, so the Excel file was downloaded. Attach it to an email yourself.");
   }
   $("share").onclick=function(){
     if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
     if(!filledDays()){notify("Nothing to share yet. Fill in at least one day.","bad");return}
+    if(excelReady){shareExcel(excelReady);return}
     say("Making the Excel timesheet...");
-    currentExcel().then(function(file){
-      var title=file.name.replace(/\.xlsx$/i,"");
-      if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
-        return navigator.share({files:[file],title:title,text:title}).catch(function(err){
-          if(err&&err.name==="AbortError")return; // person closed the share sheet
-          saveFile(file);notify("Sharing isn't available here ("+((err&&err.name)||"unknown error")+"), so the Excel file was downloaded. Attach it to an email yourself.");
-        });
-      }
-      saveFile(file);notify("This browser can't open the share sheet, so the Excel file was downloaded. Attach it to an email yourself.");
-    }).catch(function(){notify("Couldn't make the Excel timesheet. Please try again.","bad")});
+    currentExcel().then(shareExcel).catch(function(){notify("Couldn't make the Excel timesheet. Please try again.","bad")});
   };
   $("csv").onclick=function(){
     var csv=buildCsv();
