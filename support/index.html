@@ -359,6 +359,7 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
 
   var savedText="Entries save on this device as you type.";
   function save(){
+    prepareExcel();
     try{localStorage.setItem(KEY,JSON.stringify(state));savedText="Saved on this device at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
     catch(e){savedText="Couldn't save on this device."}
     showStatus();
@@ -523,16 +524,28 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
       .then(function(blob){return new File([blob],csvName().replace(/\.csv$/i,".xlsx"),{type:blob.type})});
   }
   function saveFile(file){var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}
+  // The file is built ahead of time after each change, so tapping Share can open the share sheet right away.
+  // Chrome on Android only allows the share sheet within a moment of the tap, so building it after the tap can fail.
+  var excelFileP=null,excelTimer=null;
+  function prepareExcel(){
+    excelFileP=null;clearTimeout(excelTimer);
+    excelTimer=setTimeout(function(){excelTimer=null;excelFileP=excelFile();excelFileP.catch(function(){excelFileP=null})},300);
+  }
+  function currentExcel(){
+    if(excelTimer){clearTimeout(excelTimer);excelTimer=null;excelFileP=null}
+    if(!excelFileP){excelFileP=excelFile();excelFileP.catch(function(){excelFileP=null})}
+    return excelFileP;
+  }
   $("share").onclick=function(){
     if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
     if(!filledDays()){notify("Nothing to share yet. Fill in at least one day.","bad");return}
     say("Making the Excel timesheet...");
-    excelFile().then(function(file){
+    currentExcel().then(function(file){
       var title=file.name.replace(/\.xlsx$/i,"");
       if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
         return navigator.share({files:[file],title:title,text:title}).catch(function(err){
           if(err&&err.name==="AbortError")return;
-          saveFile(file);notify("Sharing isn't available here, so the Excel file was downloaded. Attach it to an email yourself.");
+          saveFile(file);notify("Sharing isn't available here ("+((err&&err.name)||"unknown error")+"), so the Excel file was downloaded. Attach it to an email yourself.");
         });
       }
       saveFile(file);notify("This browser can't open the share sheet, so the Excel file was downloaded. Attach it to an email yourself.");
