@@ -550,6 +550,7 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
     }
     saveFile(file);notify("This browser can't open the share sheet, so the Excel file was downloaded. Attach it to an email yourself.");
   }
+  setTimeout(prepareExcel,300); // build the file on open too, so a first tap doesn't have to wait
   $("share").onclick=function(){
     if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
     if(!filledDays()){notify("Nothing to share yet. Fill in at least one day.","bad");return}
