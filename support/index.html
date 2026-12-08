@@ -200,7 +200,7 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
   <div class="brand">
     <img src="../logo.png" alt="Boreal E-line Pump Down" width="150" height="114">
     <h1>Support Staff Timesheet<span class="tag">Pumpdown</span></h1>
-    <div class="ver" style="font-size:11px;color:#5b6678;margin:-8px 0 12px">Version 0.9.6</div>
+    <div class="ver" style="font-size:11px;color:#5b6678;margin:-8px 0 12px">Version 0.9.4</div>
     <a class="help noprint" href="help.html">? Help</a>
   </div>
   <p class="status" id="status" role="status"></p>
@@ -249,7 +249,6 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
   <div class="bar">
     <button class="b p" id="email" type="button" hidden>Submit timesheet</button>
     <button class="b" id="share" type="button">Share Excel</button>
-    <button class="b" id="sharepdf" type="button" hidden>Share PDF</button>
     <button class="b" id="csv" type="button">Download Excel</button>
     <button class="b" id="print" type="button">Print</button>
     <button class="b" id="clear" type="button">Clear this period</button>
@@ -270,8 +269,6 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
 <script src="config.js"></script>
 <script src="../lib/jszip.min.js"></script>
 <script src="../lib/xlsx-fill.js"></script>
-<script src="../lib/pdf-lib.min.js"></script>
-<script src="../lib/pdf-make.js"></script>
 <script>
 (function(){
   var c=window.TIMESHEET_CONFIG||{};
@@ -532,19 +529,10 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
   // Tapping Share with a ready file calls the share sheet straight from the tap, which Chrome on Android requires.
   var excelFileP=null,excelReady=null,excelTimer=null;
   function prepareExcel(){
-    excelFileP=null;excelReady=null;pdfFileP=null;pdfReady=null;clearTimeout(excelTimer);
+    excelFileP=null;excelReady=null;clearTimeout(excelTimer);
     excelTimer=setTimeout(function(){excelTimer=null;buildExcel()},300);
   }
-  // PDF copy, built alongside the Excel file. PDFs can be shared from Chrome on Android.
-  var pdfReady=null,pdfFileP=null;
-  function pdfFile(){
-    return fetch("../logo.png").then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null})
-      .then(function(logo){return TimesheetPdf.support(excelData(),logo)})
-      .then(function(blob){return new File([blob],csvName().replace(/\.csv$/i,".pdf"),{type:"application/pdf"})});
-  }
-  function buildPdf(){pdfReady=null;pdfFileP=pdfFile();pdfFileP.then(function(f){pdfReady=f},function(){pdfFileP=null});return pdfFileP}
   function buildExcel(){
-    buildPdf();
     excelFileP=excelFile();
     excelFileP.then(function(f){excelReady=f},function(){excelFileP=null});
     return excelFileP;
@@ -570,24 +558,6 @@ td[data-label="Regular hours"],td[data-label="OT hours"]{min-width:96px}
     if(excelReady){saveFile(excelReady);say("Excel timesheet downloaded.");return}
     say("Making the Excel timesheet...");
     currentExcel().then(function(f){saveFile(f);say("Excel timesheet downloaded.")}).catch(function(){notify("Couldn't make the Excel timesheet. Please try again.","bad")});
-  };
-  function sharePdf(file){
-    var title=file.name.replace(/\.pdf$/i,"");
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
-      return navigator.share({files:[file],title:title,text:title}).catch(function(err){
-        if(err&&err.name==="AbortError")return;
-        saveFile(file);notify("Sharing isn't available here ("+((err&&err.name)||"unknown error")+"), so the PDF was downloaded. Attach it to an email yourself.");
-      });
-    }
-    saveFile(file);notify("This browser can't open the share sheet, so the PDF was downloaded. Attach it to an email yourself.");
-  }
-  $("sharepdf").onclick=function(){
-    if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
-    if(!filledDays()){notify("Nothing to share yet. Fill in at least one day.","bad");return}
-    if(pdfReady){sharePdf(pdfReady);return}
-    say("Making the PDF...");
-    if(excelTimer){clearTimeout(excelTimer);excelTimer=null;buildExcel()}
-    (pdfFileP||buildPdf()).then(sharePdf).catch(function(){notify("Couldn't make the PDF. Please try again.","bad")});
   };
   $("share").onclick=function(){
     if(!(state.hdr.emp||"").trim()){notify("Enter your name first.","bad");$("emp").focus();return}
