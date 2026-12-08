@@ -1,6 +1,6 @@
 // Caches the app so it opens offline. Bump CACHE to force everyone to refresh.
-var CACHE = "timesheet-v55";
-var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo.png", "config.js", "help.html", "help/name.jpg", "help/header.jpg", "help/day.jpg", "help/shop_dayoff.jpg", "help/bottom.jpg", "help/excel.jpg", "lib/jszip.min.js", "lib/xlsx-fill.js", "templates/field-timesheet.xlsx"];
+var CACHE = "timesheet-v56";
+var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo.png", "config.js", "help.html", "help/name.jpg", "help/header.jpg", "help/day.jpg", "help/shop_dayoff.jpg", "help/bottom.jpg", "help/excel.jpg", "lib/jszip.min.js", "lib/xlsx-fill.js", "lib/pdf-lib.min.js", "lib/pdf-make.js", "templates/field-timesheet.xlsx"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
